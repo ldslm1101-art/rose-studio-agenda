@@ -30,7 +30,7 @@ export default function Hero() {
             <div className="absolute inset-0 bg-rose-pale/40 rounded-2xl blur-[80px]" />
             <div className="relative rounded-2xl overflow-hidden border border-border shadow-lg">
               <img
-                src="/assets/trabajadora.png"
+                src={`${import.meta.env.BASE_URL}assets/trabajadora.png`}
                 alt="Espacio de Rose Studio Agenda"
                 className="w-full h-auto object-cover aspect-[3/4] lg:aspect-none max-h-[560px] lg:max-h-[500px]"
               />

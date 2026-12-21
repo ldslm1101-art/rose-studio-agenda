@@ -9,7 +9,7 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <a href="#" className="flex items-center gap-2 mb-6">
               <img
-                src="/assets/logo.png"
+                src={`${import.meta.env.BASE_URL}assets/logo.png`}
                 alt="Rose Studio Agenda"
                 className="h-8 w-auto rounded-sm shadow-sm"
               />

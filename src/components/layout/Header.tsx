@@ -17,7 +17,7 @@ export default function Header() {
           {/* Logo - imagen sola, sin texto duplicado junto al logotipo */}
           <a href="#" className="flex items-center gap-2">
             <img
-              src="/assets/logo.png"
+              src={`${import.meta.env.BASE_URL}assets/logo.png`}
               alt="Rose Studio Agenda"
               className="h-9 w-auto rounded-sm shadow-sm"
             />
