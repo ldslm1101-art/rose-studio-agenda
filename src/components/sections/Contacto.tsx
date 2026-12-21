@@ -107,18 +107,28 @@ export default function Contacto() {
 
           {/* Columna 2: Mapa de ubicación */}
           <div className="lg:col-span-6">
-            <div className="h-[400px] rounded-xl overflow-hidden shadow-sm border border-beige flex items-center justify-center">
+            <div className="h-[400px] rounded-xl overflow-hidden shadow-sm border border-beige">
+              <iframe
+                src="https://www.google.com/maps?q=Chile+4868,+Mendoza,+Argentina&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Ubicación Rose Studio Agenda - Chile 4868, Mendoza"
+              />
+            </div>
+            <p className="mt-3 text-center">
               <a
-                href="https://maps.app.goo.gl/MoUE8F5A689CtZYP7"
+                href="https://www.google.com/maps/search/Chile+4868,+Mendoza,+Argentina"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center justify-center gap-3 h-full w-full p-8 text-center"
+                className="text-sm text-bordo hover:text-oliva transition-fast underline underline-offset-2"
               >
-                <span className="text-2xl">📍</span>
-                <span className="text-lg font-serif font-semibold text-bordo">Ver en Google Maps</span>
-                <span className="text-sm text-inkLight">Chile 4868, Mendoza</span>
+                Abrir ubicación en Google Maps
               </a>
-            </div>
+            </p>
           </div>
         </div>
       </div>
