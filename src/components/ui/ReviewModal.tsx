@@ -47,6 +47,10 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
   const [enviado, setEnviado] = React.useState(false);
   const [turnstileError, setTurnstileError] = React.useState(false);
   const [turnstileListo, setTurnstileListo] = React.useState(false);
+  const [mensajeServidor, setMensajeServidor] = React.useState<{
+    texto: string;
+    tipo: 'exito' | 'pendiente' | 'error';
+  } | null>(null);
 
   const widgetIdRef = React.useRef<string | null>(null);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
@@ -197,25 +201,77 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
     if (!validar()) return;
 
     setEnviando(true);
+    setMensajeServidor(null);
 
     try {
       const respuesta = await crearResena(form);
-      if (respuesta.success) {
-        setEnviado(true);
-        if (onExito) onExito();
-      } else {
-        setErrores({ servidor: respuesta.error || 'No se pudo enviar la reseña.' });
-      }
-    } catch {
-      setErrores({ servidor: 'No se pudo enviar la reseña. Intentá nuevamente.' });
-    } finally {
-      setEnviando(false);
-      // Resetear Turnstile después del envío (éxito o error)
+
+      // Siempre reiniciar Turnstile después de un intento que consuma el token
       if (window.turnstile && widgetIdRef.current !== null) {
         window.turnstile.reset(widgetIdRef.current);
       }
       setForm((prev) => ({ ...prev, token: '' }));
       setTurnstileListo(false);
+
+      if (respuesta.success) {
+        if (respuesta.estado === 'aprobada') {
+          setMensajeServidor({
+            texto: '¡Gracias por compartir tu experiencia! Tu reseña se publicó correctamente',
+            tipo: 'exito',
+          });
+          setEnviado(true);
+          if (onExito) onExito();
+        } else if (respuesta.estado === 'pendiente') {
+          setMensajeServidor({
+            texto: 'Tu reseña fue recibida y está pendiente de revisión',
+            tipo: 'pendiente',
+          });
+          setEnviado(true);
+          if (onExito) onExito();
+        } else {
+          setMensajeServidor({
+            texto: respuesta.message || 'Reseña recibida',
+            tipo: 'exito',
+          });
+          setEnviado(true);
+          if (onExito) onExito();
+        }
+      } else {
+        // Error HTTP: conservar datos del formulario, no resetear
+        if (respuesta.codigo === 409) {
+          setMensajeServidor({
+            texto: 'Ya enviaste una reseña recientemente. Intentá nuevamente más tarde.',
+            tipo: 'error',
+          });
+        } else if (respuesta.error) {
+          setMensajeServidor({
+            texto: respuesta.error,
+            tipo: 'error',
+          });
+          // Mostrar errores de validación de correo en el campo correspondiente
+          if (respuesta.error) {
+            const msg = respuesta.error;
+            if (msg.toLowerCase().includes('correo') || msg.toLowerCase().includes('email')) {
+              setErrores((prev) => ({
+                ...prev,
+                correo: msg,
+              }));
+            }
+          }
+        } else {
+          setMensajeServidor({
+            texto: 'No se pudo enviar la reseña. Intentá nuevamente.',
+            tipo: 'error',
+          });
+        }
+      }
+    } catch {
+      setMensajeServidor({
+        texto: 'No se pudo enviar la reseña. Intentá nuevamente.',
+        tipo: 'error',
+      });
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -231,6 +287,7 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
     setErrores({});
     setTurnstileError(false);
     setTurnstileListo(false);
+    setMensajeServidor(null);
     if (window.turnstile && widgetIdRef.current !== null) {
       window.turnstile.reset(widgetIdRef.current);
       widgetIdRef.current = null;
@@ -273,7 +330,7 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
           </button>
         </div>
 
-        {!enviado ? (
+        {!enviado && !mensajeServidor ? (
           <form onSubmit={manejarEnvio} className="space-y-5">
             <div className="grid gap-4">
               <div className="space-y-2">
@@ -403,29 +460,76 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
             ) : null}
           </form>
         ) : (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-full bg-oliva flex items-center justify-center mx-auto mb-4">
-              <StarIcon className="w-8 h-8 text-crema" />
+          <>
+            {/* Mensaje del servidor (éxito, pendiente o error) */}
+            <div className="text-center py-8">
+              {mensajeServidor && mensajeServidor.tipo === 'exito' && (
+                <>
+                  <div className="w-16 h-16 rounded-full bg-oliva flex items-center justify-center mx-auto mb-4">
+                    <StarIcon className="w-8 h-8 text-crema" />
+                  </div>
+                  <h3 className="text-xl font-serif font-bold text-bordo mb-2">
+                    ¡Gracias por compartir tu experiencia!
+                  </h3>
+                  <p className="text-sm text-inkLight">
+                    {mensajeServidor.texto}
+                  </p>
+                </>
+              )}
+              {mensajeServidor && mensajeServidor.tipo === 'pendiente' && (
+                <>
+                  <div className="w-16 h-16 rounded-full bg-beige flex items-center justify-center mx-auto mb-4">
+                    <StarIcon className="w-8 h-8 text-oliva" />
+                  </div>
+                  <h3 className="text-xl font-serif font-bold text-bordo mb-2">
+                    Reseña recibida
+                  </h3>
+                  <p className="text-sm text-inkLight">
+                    {mensajeServidor.texto}
+                  </p>
+                </>
+              )}
+              {mensajeServidor && mensajeServidor.tipo === 'error' && (
+                <>
+                  <div className="w-16 h-16 rounded-full bg-beige flex items-center justify-center mx-auto mb-4">
+                    <StarIcon className="w-8 h-8 text-inkLight" />
+                  </div>
+                  <h3 className="text-xl font-serif font-bold text-bordo mb-2">
+                    No se pudo enviar
+                  </h3>
+                  <p className="text-sm text-inkLight">
+                    {mensajeServidor.texto}
+                  </p>
+                </>
+              )}
+              {!mensajeServidor && enviado && (
+                <>
+                  <div className="w-16 h-16 rounded-full bg-oliva flex items-center justify-center mx-auto mb-4">
+                    <StarIcon className="w-8 h-8 text-crema" />
+                  </div>
+                  <h3 className="text-xl font-serif font-bold text-bordo mb-2">
+                    ¡Gracias por tu reseña!
+                  </h3>
+                  <p className="text-sm text-inkLight">
+                    Tu reseña ha sido enviada y quedará pendiente de aprobación
+                    antes de publicarse.
+                  </p>
+                </>
+              )}
+              <Button
+                variant="outline"
+                size="md"
+                onClick={() => {
+                  setEnviado(false);
+                  setMensajeServidor(null);
+                  resetFormulario();
+                  onCerrar();
+                }}
+              >
+                Cerrar
+              </Button>
             </div>
-            <h3 className="text-xl font-serif font-bold text-bordo mb-2">
-              ¡Gracias por tu reseña!
-            </h3>
-            <p className="text-sm text-inkLight">
-              Tu reseña ha sido enviada y quedará pendiente de aprobación antes
-              de publicarse.
-            </p>
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => {
-                setEnviado(false);
-                resetFormulario();
-                onCerrar();
-              }}
-            >
-              Cerrar
-            </Button>
-          </div>
+          </>
         )}
       </div>
     </div>

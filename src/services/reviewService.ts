@@ -91,18 +91,27 @@ export async function crearResena(
     }),
   });
 
-  if (res.status === 201) {
-    return { success: true };
+  const respuesta: RespuestaSubmitReview = {
+    success: res.ok,
+    codigo: res.status,
+  };
+
+  if (res.ok) {
+    const data = (await res.json().catch(() => ({}))) as {
+      estado?: string;
+      message?: string;
+    };
+    respuesta.estado = data.estado as 'pendiente' | 'aprobada' | 'ocultada';
+    respuesta.message = data.message;
+  } else {
+    const errorData = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      message?: string;
+    };
+    respuesta.error = errorData.error || errorData.message || 'Error al enviar la reseña';
   }
 
-  const errorData = (await res.json().catch(() => ({}))) as {
-    error?: string;
-    message?: string;
-  };
-  return {
-    success: false,
-    error: errorData.error || errorData.message || 'Error al enviar la reseña',
-  };
+  return respuesta;
 }
 
 /**

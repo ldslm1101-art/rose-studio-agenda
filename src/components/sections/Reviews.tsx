@@ -24,6 +24,8 @@ export default function Reviews() {
   const [cargando, setCargando] = React.useState(true);
   const [errorCarga, setErrorCarga] = React.useState(false);
 
+  const cargarRef = React.useRef<(() => Promise<void>) | null>(null);
+
   React.useEffect(() => {
     let montado = true;
     let detenerPolling: (() => void) | null = null;
@@ -46,6 +48,8 @@ export default function Reviews() {
       }
     };
 
+    cargarRef.current = cargar;
+
     cargar();
 
     // Activar polling para actualizaciones periódicas (nuevas reseñas aprobadas)
@@ -64,6 +68,10 @@ export default function Reviews() {
 
   const manejarEnvioExitoso = () => {
     setModalAbierta(false);
+    // Actualizar automáticamente el listado, promedio y cantidad después de publicación aprobada
+    if (cargarRef.current) {
+      cargarRef.current();
+    }
   };
 
   return (

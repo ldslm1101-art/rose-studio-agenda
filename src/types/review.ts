@@ -30,6 +30,8 @@ export interface EstadisticasReseñas {
 
 export interface RespuestaSubmitReview {
   success: boolean;
+  estado?: 'pendiente' | 'aprobada' | 'ocultada';
   message?: string;
   error?: string;
+  codigo?: number;
 }
