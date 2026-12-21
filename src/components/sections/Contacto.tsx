@@ -7,7 +7,7 @@ export default function Contacto() {
             Contacto &amp; <span className="text-oliva">Ubicación</span>
           </h2>
           <p className="text-lg text-inkLight max-w-[60ch] text-left">
-            Estamos en Olascoaga 1515, Mendoza. Atendemos solo con turno
+            Estamos en Chile 4868, Mendoza. Atendemos solo con turno
             previo. Para reservar, hacé clic abajo.
           </p>
         </div>
@@ -107,17 +107,17 @@ export default function Contacto() {
 
           {/* Columna 2: Mapa de ubicación */}
           <div className="lg:col-span-6">
-            <div className="h-[400px] rounded-xl overflow-hidden shadow-sm border border-beige">
-              <iframe
-                src="https://maps.app.goo.gl/MoUE8F5A689CtZYP7"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen={true}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Ubicación Rose Studio Agenda - Chile 4868, Mendoza"
-              />
+            <div className="h-[400px] rounded-xl overflow-hidden shadow-sm border border-beige flex items-center justify-center">
+              <a
+                href="https://maps.app.goo.gl/MoUE8F5A689CtZYP7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center justify-center gap-3 h-full w-full p-8 text-center"
+              >
+                <span className="text-2xl">📍</span>
+                <span className="text-lg font-serif font-semibold text-bordo">Ver en Google Maps</span>
+                <span className="text-sm text-inkLight">Chile 4868, Mendoza</span>
+              </a>
             </div>
           </div>
         </div>
