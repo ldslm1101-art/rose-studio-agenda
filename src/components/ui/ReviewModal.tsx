@@ -1,9 +1,31 @@
 import * as React from 'react';
 import { X, Mail, Star as StarIcon } from 'lucide-react';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        selector: string | HTMLElement,
+        options: {
+          sitekey: string;
+          size: string;
+          callback: (token: string) => void;
+          'error-callback': () => void;
+          'expired-callback': () => void;
+        }
+      ) => string;
+      execute: (widgetId: string) => void;
+      reset: (widgetId: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
 import { StarRating } from '@/components/ui/StarRating';
 import { Button } from '@/components/ui/Button';
-import { reviewService } from '@/services/reviewService';
+import { crearResena } from '@/services/reviewService';
 import type { FormularioReseña } from '@/types/review';
+
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
 interface ReviewModalProps {
   abierta: boolean;
@@ -14,14 +36,17 @@ interface ReviewModalProps {
 export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
   const [form, setForm] = React.useState<FormularioReseña>({
     nombre: '',
-    email: '',
+    correo: '',
     calificacion: 0,
     comentario: '',
     consentimiento: false,
+    token: '',
   });
   const [errores, setErrores] = React.useState<Record<string, string>>({});
   const [enviando, setEnviando] = React.useState(false);
   const [enviado, setEnviado] = React.useState(false);
+  const [turnstileError, setTurnstileError] = React.useState(false);
+  const widgetRef = React.useRef<string | null>(null);
 
   const validarEmail = (email: string): boolean => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,32 +57,120 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
     const nuevos: Record<string, string> = {};
 
     if (!form.nombre.trim()) nuevos.nombre = 'El nombre es obligatorio.';
-    if (!form.email.trim()) nuevos.email = 'El correo es obligatorio.';
-    else if (!validarEmail(form.email)) nuevos.email = 'Ingresá un correo válido.';
+    if (!form.correo.trim()) nuevos.correo = 'El correo es obligatorio.';
+    else if (!validarEmail(form.correo)) nuevos.correo = 'Ingresá un correo válido.';
     if (!form.calificacion || form.calificacion < 1 || form.calificacion > 5)
       nuevos.calificacion = 'Seleccioná una calificación de 1 a 5 estrellas.';
     if (!form.comentario.trim()) nuevos.comentario = 'El comentario es obligatorio.';
     if (!form.consentimiento)
       nuevos.consentimiento = 'Debés aceptar publicar tu nombre y comentario.';
+    if (!form.token)
+      nuevos.token = 'Completá la verificación de Turnstile.';
 
     setErrores(nuevos);
     return Object.keys(nuevos).length === 0;
+  };
+
+  // Inicializar Turnstile cuando el modal se abre
+  React.useEffect(() => {
+    if (!abierta || !TURNSTILE_SITE_KEY) return;
+
+    // Cargar script de Turnstile si no está cargado
+    if (!document.getElementById('turnstile-script')) {
+      const script = document.createElement('script');
+      script.id = 'turnstile-script';
+      script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+
+    const renderTurnstile = () => {
+      if (window.turnstile && widgetRef.current === null) {
+        widgetRef.current = window.turnstile.render('turnstile-widget', {
+          sitekey: TURNSTILE_SITE_KEY,
+          size: 'invisible',
+          callback: (token: string) => {
+            setForm({ ...form, token });
+            setTurnstileError(false);
+          },
+          'error-callback': () => {
+            setTurnstileError(true);
+            setForm({ ...form, token: '' });
+          },
+          'expired-callback': () => {
+            setForm({ ...form, token: '' });
+          },
+        });
+      }
+    };
+
+    // Esperar a que el script cargue
+    const checkTurnstile = setInterval(() => {
+      if (window.turnstile) {
+        clearInterval(checkTurnstile);
+        renderTurnstile();
+      }
+    }, 100);
+
+    return () => {
+      if (window.turnstile && widgetRef.current !== null) {
+        window.turnstile.remove(widgetRef.current);
+        widgetRef.current = null;
+      }
+    };
+  }, [abierta, TURNSTILE_SITE_KEY]);
+
+  const resetTurnstile = () => {
+    if (window.turnstile && widgetRef.current !== null) {
+      window.turnstile.reset(widgetRef.current);
+    }
+    setForm({ ...form, token: '' });
+    setTurnstileError(false);
   };
 
   const manejarEnvio = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validar()) return;
 
+    // Ejecutar verificación de Turnstile antes de enviar
+    if (window.turnstile && widgetRef.current !== null) {
+      window.turnstile.execute(widgetRef.current);
+    } else {
+      setTurnstileError(true);
+      return;
+    }
+
+    // Pequeña pausa para que Turnstile genere el token
+    await new Promise((r) => setTimeout(r, 500));
+
+    if (!form.token) {
+      setTurnstileError(true);
+      return;
+    }
+
     setEnviando(true);
     try {
-      await reviewService.crear(form);
-      setEnviado(true);
-      if (onExito) onExito();
+      const respuesta = await crearResena(form);
+      if (respuesta.success) {
+        setEnviado(true);
+        if (onExito) onExito();
+      } else {
+        setErrores({ servidor: respuesta.error || 'No se pudo enviar la reseña.' });
+      }
     } catch {
       setErrores({ servidor: 'No se pudo enviar la reseña. Intentá nuevamente.' });
     } finally {
       setEnviando(false);
+      resetTurnstile();
     }
+  };
+
+  const resetFormulario = () => {
+    setForm({ nombre: '', correo: '', calificacion: 0, comentario: '', consentimiento: false, token: '' });
+    setErrores({});
+    setTurnstileError(false);
+    resetTurnstile();
   };
 
   if (!abierta) return null;
@@ -123,13 +236,13 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
                   <input
                     type="email"
                     className="block w-full pl-9 pr-4 py-3 text-sm border-2 border-beige rounded-sm bg-white focus:outline-none focus:border-bordo focus:ring-1 focus:ring-bordo transition-colors"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    value={form.correo}
+                    onChange={(e) => setForm({ ...form, correo: e.target.value })}
                     placeholder="mica@example.com"
                   />
                 </div>
-                {errores.email && (
-                  <p className="text-xs text-red-600">{errores.email}</p>
+                {errores.correo && (
+                  <p className="text-xs text-red-600">{errores.correo}</p>
                 )}
                 <p className="text-xs text-inkLight">
                   Tu correo se mantiene privado y nunca se muestra públicamente.
@@ -191,9 +304,33 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
               )}
             </div>
 
-            <Button type="submit" variant="primary" size="lg" isLoading={enviando} className="w-full">
+            {/* Widget de Cloudflare Turnstile */}
+            <div
+              id="turnstile-widget"
+              className="flex justify-center mb-2"
+            />
+            {turnstileError && (
+              <p className="text-xs text-red-600 text-center">
+                Verificá que no seas un robot. Intentá nuevamente.
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              isLoading={enviando}
+              className="w-full"
+              disabled={enviando || !TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith('REEMPLAZAR')}
+            >
               Publicar reseña
             </Button>
+
+            {!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith('REEMPLAZAR') ? (
+              <p className="text-xs text-inkLight text-center mt-2">
+                ⚠ Configurá VITE_TURNSTILE_SITE_KEY para habilitar el envío.
+              </p>
+            ) : null}
           </form>
         ) : (
           <div className="text-center py-8">
@@ -212,8 +349,7 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
               size="md"
               onClick={() => {
                 setEnviado(false);
-                setForm({ nombre: '', email: '', calificacion: 0, comentario: '', consentimiento: false });
-                setErrores({});
+                resetFormulario();
                 onCerrar();
               }}
             >
