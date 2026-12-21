@@ -1,11 +1,15 @@
 import * as React from 'react';
 import { X, Mail, Star as StarIcon } from 'lucide-react';
+import { StarRating } from '@/components/ui/StarRating';
+import { Button } from '@/components/ui/Button';
+import { crearResena } from '@/services/reviewService';
+import type { FormularioReseña } from '@/types/review';
 
 declare global {
   interface Window {
     turnstile?: {
       render: (
-        selector: string | HTMLElement,
+        element: HTMLElement,
         options: {
           sitekey: string;
           size: string;
@@ -20,10 +24,6 @@ declare global {
     };
   }
 }
-import { StarRating } from '@/components/ui/StarRating';
-import { Button } from '@/components/ui/Button';
-import { crearResena } from '@/services/reviewService';
-import type { FormularioReseña } from '@/types/review';
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
@@ -46,11 +46,29 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
   const [enviando, setEnviando] = React.useState(false);
   const [enviado, setEnviado] = React.useState(false);
   const [turnstileError, setTurnstileError] = React.useState(false);
-  const widgetRef = React.useRef<string | null>(null);
+  const [turnstileListo, setTurnstileListo] = React.useState(false);
+
+  const widgetIdRef = React.useRef<string | null>(null);
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const scriptCargadoRef = React.useRef(false);
+  const intervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
   const validarEmail = (email: string): boolean => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
+  };
+
+  const formularioValido = (): boolean => {
+    const valido =
+      !!form.nombre.trim() &&
+      !!form.correo.trim() &&
+      validarEmail(form.correo) &&
+      form.calificacion >= 1 &&
+      form.calificacion <= 5 &&
+      !!form.comentario.trim() &&
+      form.consentimiento &&
+      !!form.token;
+    return valido;
   };
 
   const validar = (): boolean => {
@@ -71,85 +89,115 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
     return Object.keys(nuevos).length === 0;
   };
 
-  // Inicializar Turnstile cuando el modal se abre
-  React.useEffect(() => {
-    if (!abierta || !TURNSTILE_SITE_KEY) return;
+  const limpiarIntervalo = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
 
-    // Cargar script de Turnstile si no está cargado
-    if (!document.getElementById('turnstile-script')) {
+  const eliminarWidget = () => {
+    if (window.turnstile && widgetIdRef.current !== null) {
+      try {
+        window.turnstile.remove(widgetIdRef.current);
+      } catch {
+        // widget ya eliminado
+      }
+      widgetIdRef.current = null;
+    }
+    setTurnstileListo(false);
+    setTurnstileError(false);
+    setForm((prev) => ({ ...prev, token: '' }));
+  };
+
+  // Cargar script de Turnstile una sola vez
+  React.useEffect(() => {
+    if (scriptCargadoRef.current) return;
+    if (!TURNSTILE_SITE_KEY) return;
+
+    const scriptExistente = document.getElementById('turnstile-script');
+    if (!scriptExistente) {
       const script = document.createElement('script');
       script.id = 'turnstile-script';
-      script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`;
+      script.src =
+        'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true;
       script.defer = true;
+      script.onload = () => {
+        scriptCargadoRef.current = true;
+      };
       document.head.appendChild(script);
+    } else {
+      scriptCargadoRef.current = true;
     }
 
-    const renderTurnstile = () => {
-      if (window.turnstile && widgetRef.current === null) {
-        widgetRef.current = window.turnstile.render('turnstile-widget', {
+    return () => {
+      // No remover el script al desmontar, puede ser reutilizado
+    };
+  }, [TURNSTILE_SITE_KEY]);
+
+  // Ciclo de vida del widget: inicializar al abrir, eliminar al cerrar
+  React.useEffect(() => {
+    if (!abierta || !TURNSTILE_SITE_KEY || !scriptCargadoRef.current) {
+      limpiarIntervalo();
+      eliminarWidget();
+      return;
+    }
+
+    // Si ya hay un widget inicializado, no hacer nada
+    if (widgetIdRef.current !== null) {
+      setTurnstileListo(true);
+      return;
+    }
+
+    // Esperar a que el contenedor esté montado en el DOM
+    const intentarRenderizar = () => {
+      const contenedor = containerRef.current;
+      if (!contenedor || !window.turnstile) return;
+
+      limpiarIntervalo();
+
+      try {
+        widgetIdRef.current = window.turnstile.render(contenedor, {
           sitekey: TURNSTILE_SITE_KEY,
           size: 'invisible',
           callback: (token: string) => {
-            setForm({ ...form, token });
+            setForm((prev) => ({ ...prev, token }));
             setTurnstileError(false);
+            setTurnstileListo(true);
           },
           'error-callback': () => {
             setTurnstileError(true);
-            setForm({ ...form, token: '' });
+            setTurnstileListo(false);
+            setForm((prev) => ({ ...prev, token: '' }));
           },
           'expired-callback': () => {
-            setForm({ ...form, token: '' });
+            setTurnstileListo(false);
+            setForm((prev) => ({ ...prev, token: '' }));
           },
         });
+      } catch {
+        setTurnstileError(true);
+        setTurnstileListo(false);
       }
     };
 
-    // Esperar a que el script cargue
-    const checkTurnstile = setInterval(() => {
-      if (window.turnstile) {
-        clearInterval(checkTurnstile);
-        renderTurnstile();
-      }
-    }, 100);
+    // Reintentar cada 100ms hasta que el contenedor esté disponible
+    intervalRef.current = setInterval(intentarRenderizar, 100);
+    intentarRenderizar();
 
     return () => {
-      if (window.turnstile && widgetRef.current !== null) {
-        window.turnstile.remove(widgetRef.current);
-        widgetRef.current = null;
-      }
+      limpiarIntervalo();
+      eliminarWidget();
     };
-  }, [abierta, TURNSTILE_SITE_KEY]);
-
-  const resetTurnstile = () => {
-    if (window.turnstile && widgetRef.current !== null) {
-      window.turnstile.reset(widgetRef.current);
-    }
-    setForm({ ...form, token: '' });
-    setTurnstileError(false);
-  };
+  }, [abierta, TURNSTILE_SITE_KEY, scriptCargadoRef.current]);
 
   const manejarEnvio = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validar()) return;
 
-    // Ejecutar verificación de Turnstile antes de enviar
-    if (window.turnstile && widgetRef.current !== null) {
-      window.turnstile.execute(widgetRef.current);
-    } else {
-      setTurnstileError(true);
-      return;
-    }
-
-    // Pequeña pausa para que Turnstile genere el token
-    await new Promise((r) => setTimeout(r, 500));
-
-    if (!form.token) {
-      setTurnstileError(true);
-      return;
-    }
-
     setEnviando(true);
+
     try {
       const respuesta = await crearResena(form);
       if (respuesta.success) {
@@ -162,15 +210,31 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
       setErrores({ servidor: 'No se pudo enviar la reseña. Intentá nuevamente.' });
     } finally {
       setEnviando(false);
-      resetTurnstile();
+      // Resetear Turnstile después del envío (éxito o error)
+      if (window.turnstile && widgetIdRef.current !== null) {
+        window.turnstile.reset(widgetIdRef.current);
+      }
+      setForm((prev) => ({ ...prev, token: '' }));
+      setTurnstileListo(false);
     }
   };
 
   const resetFormulario = () => {
-    setForm({ nombre: '', correo: '', calificacion: 0, comentario: '', consentimiento: false, token: '' });
+    setForm({
+      nombre: '',
+      correo: '',
+      calificacion: 0,
+      comentario: '',
+      consentimiento: false,
+      token: '',
+    });
     setErrores({});
     setTurnstileError(false);
-    resetTurnstile();
+    setTurnstileListo(false);
+    if (window.turnstile && widgetIdRef.current !== null) {
+      window.turnstile.reset(widgetIdRef.current);
+      widgetIdRef.current = null;
+    }
   };
 
   if (!abierta) return null;
@@ -306,12 +370,18 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
 
             {/* Widget de Cloudflare Turnstile */}
             <div
+              ref={containerRef}
               id="turnstile-widget"
               className="flex justify-center mb-2"
             />
             {turnstileError && (
               <p className="text-xs text-red-600 text-center">
-                Verificá que no seas un robot. Intentá nuevamente.
+                Error de verificación. Intentá nuevamente.
+              </p>
+            )}
+            {!turnstileListo && !turnstileError && TURNSTILE_SITE_KEY && (
+              <p className="text-xs text-inkLight text-center">
+                Verificando...
               </p>
             )}
 
@@ -321,7 +391,7 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
               size="lg"
               isLoading={enviando}
               className="w-full"
-              disabled={enviando || !TURNSTILE_SITE_KEY}
+              disabled={enviando || !formularioValido() || !TURNSTILE_SITE_KEY}
             >
               Publicar reseña
             </Button>
