@@ -321,12 +321,12 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
               size="lg"
               isLoading={enviando}
               className="w-full"
-              disabled={enviando || !TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith('REEMPLAZAR')}
+              disabled={enviando || !TURNSTILE_SITE_KEY}
             >
               Publicar reseña
             </Button>
 
-            {!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith('REEMPLAZAR') ? (
+            {!TURNSTILE_SITE_KEY ? (
               <p className="text-xs text-inkLight text-center mt-2">
                 ⚠ Configurá VITE_TURNSTILE_SITE_KEY para habilitar el envío.
               </p>
