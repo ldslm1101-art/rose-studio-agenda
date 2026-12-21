@@ -101,7 +101,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-crema/80">
               <li className="flex gap-3">
                 <span className="flex-shrink-0 text-[14px]">📍</span>
-                <span>Olascoaga 1515, Mendoza</span>
+                <span>Chile 4868, Mendoza</span>
               </li>
               <li className="flex gap-3">
                 <span className="flex-shrink-0 text-[14px]">🕘</span>

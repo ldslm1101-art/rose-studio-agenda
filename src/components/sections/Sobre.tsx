@@ -5,8 +5,8 @@ export default function Sobre() {
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div className="relative rounded-xl overflow-hidden border border-beige shadow-sm">
             <img
-              src={`${import.meta.env.BASE_URL}assets/trabajadora.png`}
-              alt="Mica - fundadora de Rose Studio Agenda"
+              src={`${import.meta.env.BASE_URL}assets/logo.png`}
+              alt="Logo Rose Studio Agenda"
               className="w-full h-auto object-cover aspect-[4/5] lg:aspect-none"
             />
           </div>

@@ -34,7 +34,7 @@ export default function Contacto() {
                   </span>
                   <div>
                     <p className="text-xs text-inkLight uppercase tracking-wider">Dirección</p>
-                    <p className="text-sm text-ink">Olascoaga 1515, Mendoza</p>
+                    <p className="text-sm text-ink">Chile 4868, Mendoza</p>
                   </div>
                 </li>
                 <li className="flex gap-3">
@@ -109,14 +109,14 @@ export default function Contacto() {
           <div className="lg:col-span-6">
             <div className="h-[400px] rounded-xl overflow-hidden shadow-sm border border-beige">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3396.098123456789!2d-68.8524697!3d-32.8837036!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x967e09123456789%3A0xabcdef123456789!2sOlascoaga%201515%2C%20Mendoza!5e0!3m2!1ses!2sar!4v1234567890"
+                src="https://maps.app.goo.gl/MoUE8F5A689CtZYP7"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Ubicación Rose Studio Agenda - Olascoaga 1515, Mendoza"
+                title="Ubicación Rose Studio Agenda - Chile 4868, Mendoza"
               />
             </div>
           </div>
