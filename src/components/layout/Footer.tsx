@@ -2,7 +2,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-rose-burgundy text-rose-pale">
+    <footer className="bg-bordo text-crema">
       <div className="container mx-auto px-4 py-12">
         <div className="grid gap-8 md:grid-cols-4 lg:grid-cols-4">
           {/* Logo y descripción */}
@@ -13,11 +13,11 @@ export default function Footer() {
                 alt="Rose Studio Agenda"
                 className="h-8 w-auto rounded-sm shadow-sm"
               />
-              <span className="font-serif text-xl font-bold tracking-tight text-white">
-                Rose<span className="text-rose-dusty">Studio</span>
+              <span className="font-serif text-xl font-bold tracking-tight text-crema">
+                Rose<span className="text-beige">Studio</span>
               </span>
             </a>
-            <p className="text-sm text-rose-pale/70 leading-relaxed max-w-xs">
+            <p className="text-sm text-crema/80 leading-relaxed max-w-xs">
               Centro de estética en Mendoza. Realzá tu belleza natural con
               tratamientos profesionales y atención personalizada.
             </p>
@@ -25,12 +25,12 @@ export default function Footer() {
 
           {/* Navegación */}
           <div>
-            <h4 className="text-white font-serif font-semibold tracking-tight mb-6">Navegación</h4>
+            <h4 className="font-serif text-base font-bold text-crema tracking-tight mb-6">Navegación</h4>
             <ul className="space-y-3">
               <li>
                 <a
                   href="#catalogo"
-                  className="text-sm text-rose-pale/70 hover:text-white transition-colors"
+                  className="text-sm text-crema/80 hover:text-beige transition-fast"
                 >
                   Catálogo
                 </a>
@@ -38,7 +38,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#sobre"
-                  className="text-sm text-rose-pale/70 hover:text-white transition-colors"
+                  className="text-sm text-crema/80 hover:text-beige transition-fast"
                 >
                   Sobre mí
                 </a>
@@ -46,7 +46,7 @@ export default function Footer() {
               <li>
                 <a
                   href="#contacto"
-                  className="text-sm text-rose-pale/70 hover:text-white transition-colors"
+                  className="text-sm text-crema/80 hover:text-beige transition-fast"
                 >
                   Contacto
                 </a>
@@ -56,7 +56,7 @@ export default function Footer() {
                   href="https://www.yaturno.com/c/rose-studio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-rose-dusty hover:text-white transition-colors underline underline-offset-2"
+                  className="text-sm text-beige hover:text-crema transition-fast underline underline-offset-2"
                 >
                   Reservá tu turno
                 </a>
@@ -66,13 +66,13 @@ export default function Footer() {
 
           {/* Redes sociales */}
           <div>
-            <h4 className="text-white font-serif font-semibold tracking-tight mb-6">Síganos</h4>
+            <h4 className="font-serif text-base font-bold text-crema tracking-tight mb-6">Síganos</h4>
             <div className="flex gap-4">
               <a
                 href="https://www.instagram.com/rose.studio.23"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded bg-[#5A2C37] flex items-center justify-center text-rose-pale hover:bg-rose-dusty transition-colors text-[16px]"
+                className="w-9 h-9 rounded bg-[#5A2C37] flex items-center justify-center text-crema hover:bg-oliva transition-colors text-[16px]"
               >
                 📸
               </a>
@@ -80,7 +80,7 @@ export default function Footer() {
                 href="https://www.facebook.com/profile.php?id=61550964483883&mibextid=wwXIfr&rdid=cCzpzsmeag7TivnV&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1ELqXuZTrf%2F%3Fmibextid%3DwwXIfr#"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded bg-[#5A2C37] flex items-center justify-center text-rose-pale hover:bg-rose-dusty transition-colors text-[16px]"
+                className="w-9 h-9 rounded bg-[#5A2C37] flex items-center justify-center text-crema hover:bg-oliva transition-colors text-[16px]"
               >
                 📘
               </a>
@@ -88,7 +88,7 @@ export default function Footer() {
                 href="https://wa.me/5492614711034"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded bg-[#5A2C37] flex items-center justify-center text-rose-pale hover:bg-rose-dusty transition-colors text-[16px]"
+                className="w-9 h-9 rounded bg-[#5A2C37] flex items-center justify-center text-crema hover:bg-oliva transition-colors text-[16px]"
               >
                 📱
               </a>
@@ -97,8 +97,8 @@ export default function Footer() {
 
           {/* Contacto */}
           <div>
-            <h4 className="text-white font-serif font-semibold tracking-tight mb-6">Contacto</h4>
-            <ul className="space-y-3 text-sm text-rose-pale/70">
+            <h4 className="font-serif text-base font-bold text-crema tracking-tight mb-6">Contacto</h4>
+            <ul className="space-y-3 text-sm text-crema/80">
               <li className="flex gap-3">
                 <span className="flex-shrink-0 text-[14px]">📍</span>
                 <span>Olascoaga 1515, Mendoza</span>
@@ -119,7 +119,7 @@ export default function Footer() {
                   href="https://wa.me/5492614711034"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-rose-dusty hover:text-white transition-colors underline underline-offset-2"
+                  className="text-sm text-beige hover:text-crema transition-fast underline underline-offset-2"
                 >
                   +54 9 261 471 1034
                 </a>
@@ -130,7 +130,7 @@ export default function Footer() {
                   href="https://www.instagram.com/rose.studio.23"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-rose-dusty hover:text-white transition-colors underline underline-offset-2"
+                  className="text-sm text-beige hover:text-crema transition-fast underline underline-offset-2"
                 >
                   @rose.studio.23
                 </a>
@@ -141,7 +141,7 @@ export default function Footer() {
                   href="https://www.facebook.com/profile.php?id=61550964483883&mibextid=wwXIfr&rdid=cCzpzsmeag7TivnV&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1ELqXuZTrf%2F%3Fmibextid%3DwwXIfr#"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-rose-dusty hover:text-white transition-colors underline underline-offset-2"
+                  className="text-sm text-beige hover:text-crema transition-fast underline underline-offset-2"
                 >
                   Facebook
                 </a>
@@ -150,9 +150,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-[#5A2C37] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-rose-pale/50">
+        <div className="mt-12 pt-8 border-t border-[#5A2C37] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-crema/50">
           <p>© {year} Rose Studio Agenda. Todos los derechos reservados.</p>
-          <p>Diseñado con <span className="text-rose-dusty">❤</span> en Mendoza.</p>
+          <p>Diseñado con <span className="text-beige">❤</span> en Mendoza.</p>
         </div>
       </div>
     </footer>

@@ -1,32 +1,34 @@
 export default function Sobre() {
   return (
-    <section id="sobre" className="section bg-rose-pale">
+    <section id="sobre" className="bg-beige pt-[clamp(0.75rem,1.5vw,1rem)] lg:pt-[clamp(1rem,2vw,1.25rem)] pb-[clamp(2.5rem,5vw,4rem)]">
       <div className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <div className="relative rounded-2xl overflow-hidden shadow-lg border border-border">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div className="relative rounded-xl overflow-hidden border border-beige shadow-sm">
             <img
-              src="/assets/trabajadora.png"
-              alt="Interior de Rose Studio Agenda"
-              className="w-full h-auto object-cover aspect-[4/3] lg:aspect-none"
+              src={`${import.meta.env.BASE_URL}assets/trabajadora.png`}
+              alt="Mica - fundadora de Rose Studio Agenda"
+              className="w-full h-auto object-cover aspect-[4/5] lg:aspect-none"
             />
           </div>
           <div className="space-y-6">
-            <h2 className="text-3xl md:text-4xl font-serif font-bold">
-              Sobre <span className="text-rose-dusty">mí</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-bordo">
+              ¿Quién está detrás de <span className="text-oliva">Rose Studio?</span>
             </h2>
             <p className="text-lg text-inkLight leading-relaxed">
-              Soy una esteticista profesional con experiencia en el cuidado de
-              cejas, pestañas y tratamientos faciales. Mi objetivo es brindar un
-              servicio de calidad con atención personalizada.
+              Soy Mica, técnica en el área de salud, lashista, lamimaker y
+              cosmetóloga. Me apasionan la estética y el bienestar integral.
             </p>
             <p className="text-lg text-inkLight leading-relaxed">
-              Rose Studio Agenda es un estudio de estética profesional en
-              Mendoza, dedicado al cuidado de cejas, pestañas y tratamientos
-              faciales con atención personalizada y productos de calidad.
+              Fundé Rosé Studio para ofrecer un espacio de atención en el que
+              cada persona pueda sentirse cómoda, segura y cuidada.
             </p>
             <p className="text-lg text-inkLight leading-relaxed">
-              Trabajamos con turnos previos para garantizarte el tiempo y la
-              tranquilidad que mereces. Reservá tu turno a través de YaTurno.
+              Mi trabajo se basa en la atención personalizada, la dedicación,
+              el cuidado de los detalles y la elección de productos de calidad.
+            </p>
+            <p className="text-lg text-inkLight leading-relaxed">
+              Busco brindar una experiencia agradable que respete el estilo y la
+              personalidad de cada cliente.
             </p>
           </div>
         </div>

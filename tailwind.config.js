@@ -7,14 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Paleta Rose Studio Agenda (correcciones.txt)
-        rose: {
-          dusty: '#B97C88',     // Rosa empolvado
-          burgundy: '#773849',  // Borgoña
-          pale: '#F0E3E6',      // Rosa suave (corregido de #F5E7EA)
-        },
-        ivory: '#FAF7F2',       // Marfil (fondo principal)
-        ink: '#30312D',         // Carbón (textos, corregido de #333333)
+        // Nueva paleta Rose Studio Agenda (correcciones.txt)
+        bordo: '#721D35',
+        crema: '#FFF8EF',
+        beige: '#ECE2D7',
+        oliva: '#4C532A',
+        ink: '#30312D',
         inkLight: '#666666',
         border: '#E8DCE0',
       },

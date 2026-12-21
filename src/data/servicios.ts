@@ -7,6 +7,9 @@ export interface Servicio {
   categoria: CategoriaServicio;
   imagen: string;
   duracion: string; // texto del catálogo, ej. "30-60 minutos"
+  precio?: number;
+  evaluacionPrevia?: boolean;
+  infoAdicional?: string;
 }
 
 export const SERVICIOS: Servicio[] = [
@@ -224,6 +227,8 @@ export const SERVICIOS: Servicio[] = [
     categoria: 'faciales',
     imagen: `${import.meta.env.BASE_URL}assets/faciales/skin-needling.png`,
     duracion: '90-120 minutos',
+    evaluacionPrevia: true,
+    infoAdicional: 'Requiere evaluación de la piel previa al tratamiento para determinar la profundidad de las microagujas.',
   },
 ];
 
