@@ -10,11 +10,11 @@ export default function Footer() {
             <a href="#" className="flex items-center gap-2 mb-6">
               <img
                 src={`${import.meta.env.BASE_URL}assets/logo.png`}
-                alt="Rose Studio Agenda"
+                alt="Rosé Studio"
                 className="h-8 w-auto rounded-sm shadow-sm"
               />
               <span className="font-serif text-xl font-bold tracking-tight text-crema">
-                Rose<span className="text-beige">Studio</span>
+                Rosé<span className="text-beige">Studio</span>
               </span>
             </a>
             <p className="text-sm text-crema/80 leading-relaxed max-w-xs">
@@ -101,7 +101,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-crema/80">
               <li className="flex gap-3">
                 <span className="flex-shrink-0 text-[14px]">📍</span>
-                <span>Chile 4868, Mendoza</span>
+                <span>Chile 4868, Villa Nueva, Guaymallén, Mendoza</span>
               </li>
               <li className="flex gap-3">
                 <span className="flex-shrink-0 text-[14px]">🕘</span>
@@ -151,7 +151,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-[#5A2C37] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-crema/50">
-          <p>© {year} Rose Studio Agenda. Todos los derechos reservados.</p>
+          <p>© {year} Rosé Studio. Todos los derechos reservados.</p>
           <p>Diseñado con <span className="text-beige">❤</span> en Mendoza.</p>
         </div>
       </div>

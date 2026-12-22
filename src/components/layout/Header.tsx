@@ -13,11 +13,11 @@ export default function Header() {
           <a href="#" className="flex items-center gap-2">
             <img
               src={`${import.meta.env.BASE_URL}assets/logo.png`}
-              alt="Rose Studio Agenda"
+              alt="Rosé Studio"
               className="h-9 w-auto rounded-sm shadow-sm"
             />
             <span className="font-serif text-xl font-bold tracking-tight text-ink">
-              Rose<span className="text-bordo">Studio</span>
+              Rosé<span className="text-bordo">Studio</span>
             </span>
           </a>
 

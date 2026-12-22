@@ -394,7 +394,7 @@ export function ReviewModal({ abierta, onCerrar, onExito }: ReviewModalProps) {
                 className="block w-full px-4 py-3 text-sm border-2 border-beige rounded-sm bg-white focus:outline-none focus:border-bordo focus:ring-1 focus:ring-bordo transition-colors"
                 value={form.comentario}
                 onChange={(e) => setForm({ ...form, comentario: e.target.value })}
-                placeholder="Cuéntanos tu experiencia en Rose Studio..."
+                placeholder="Cuéntanos tu experiencia en Rosé Studio..."
               />
               {errores.comentario && (
                 <p className="text-xs text-red-600">{errores.comentario}</p>

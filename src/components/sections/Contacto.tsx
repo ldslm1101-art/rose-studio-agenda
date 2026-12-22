@@ -7,7 +7,7 @@ export default function Contacto() {
             Contacto &amp; <span className="text-oliva">Ubicación</span>
           </h2>
           <p className="text-lg text-inkLight max-w-[60ch] text-left">
-            Estamos en Chile 4868, Mendoza. Atendemos solo con turno
+            Estamos en Chile 4868, Villa Nueva, Guaymallén, Mendoza. Atendemos solo con turno
             previo. Para reservar, hacé clic abajo.
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function Contacto() {
                   </span>
                   <div>
                     <p className="text-xs text-inkLight uppercase tracking-wider">Dirección</p>
-                    <p className="text-sm text-ink">Chile 4868, Mendoza</p>
+                    <p className="text-sm text-ink">Chile 4868, Villa Nueva, Guaymallén, Mendoza</p>
                   </div>
                 </li>
                 <li className="flex gap-3">
@@ -109,19 +109,19 @@ export default function Contacto() {
           <div className="lg:col-span-6">
             <div className="h-[400px] rounded-xl overflow-hidden shadow-sm border border-beige">
               <iframe
-                src="https://www.google.com/maps?q=Chile+4868,+Mendoza,+Argentina&output=embed"
+                src="https://www.google.com/maps?q=Chile+4868,+Villa+Nueva,+Guaymall%C3%A9n,+Mendoza&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Ubicación Rose Studio Agenda - Chile 4868, Mendoza"
+                title="Ubicación Rosé Studio - Chile 4868, Villa Nueva, Guaymallén, Mendoza"
               />
             </div>
             <p className="mt-3 text-center">
               <a
-                href="https://www.google.com/maps/search/Chile+4868,+Mendoza,+Argentina"
+                href="https://www.google.com/maps/search/Chile+4868,+Villa+Nueva,+Guaymall%C3%A9n,+Mendoza"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-bordo hover:text-oliva transition-fast underline underline-offset-2"

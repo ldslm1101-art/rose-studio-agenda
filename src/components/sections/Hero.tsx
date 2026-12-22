@@ -5,7 +5,7 @@ export default function Hero() {
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
           <div className="space-y-5 lg:space-y-7">
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-[0.15em] uppercase bg-beige/50 text-bordo">
-              Rose Studio Agenda · Estética profesional
+              Rosé Studio · Estética profesional
             </span>
             <h1 className="text-3xl md:text-4xl lg:text-[clamp(2.5rem,7vw,4.5rem)] font-serif font-semibold leading-[1.2] tracking-tight text-bordo">
               Belleza que
@@ -31,7 +31,7 @@ export default function Hero() {
             <div className="relative rounded-2xl overflow-hidden border border-beige shadow-sm">
               <img
                 src={`${import.meta.env.BASE_URL}assets/logo.png`}
-                alt="Logo Rose Studio Agenda"
+                alt="Logo Rosé Studio"
                 className="w-full h-auto object-cover aspect-[3/4] lg:aspect-none max-h-[560px] lg:max-h-[500px]"
               />
             </div>

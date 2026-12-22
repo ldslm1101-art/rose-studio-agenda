@@ -12,6 +12,15 @@ import type { EstadisticasReseñas } from '@/types/review';
 
 const RES_POR_PAGINA = 6;
 
+type Orden = 'recientes' | 'antiguas' | 'mayor' | 'menor';
+
+const ORDENES: { valor: Orden; label: string }[] = [
+  { valor: 'recientes', label: 'Más recientes' },
+  { valor: 'antiguas', label: 'Más antiguas' },
+  { valor: 'mayor', label: 'Mayor calificación' },
+  { valor: 'menor', label: 'Menor calificación' },
+];
+
 export default function Reviews() {
   const [resenas, setResenas] = React.useState<any[]>([]);
   const [estadisticas, setEstadisticas] = React.useState<EstadisticasReseñas>({
@@ -23,6 +32,7 @@ export default function Reviews() {
   const [pagina, setPagina] = React.useState(1);
   const [cargando, setCargando] = React.useState(true);
   const [errorCarga, setErrorCarga] = React.useState(false);
+  const [orden, setOrden] = React.useState<Orden>('recientes');
 
   const cargarRef = React.useRef<(() => Promise<void>) | null>(null);
 
@@ -52,7 +62,6 @@ export default function Reviews() {
 
     cargar();
 
-    // Activar polling para actualizaciones periódicas (nuevas reseñas aprobadas)
     detenerPolling = crearPollingReseñas(() => {
       cargar();
     });
@@ -63,15 +72,42 @@ export default function Reviews() {
     };
   }, []);
 
-  const totalPaginas = Math.ceil(resenas.length / RES_POR_PAGINA);
-  const resenasPagina = resenas.slice((pagina - 1) * RES_POR_PAGINA, pagina * RES_POR_PAGINA);
+  // Aplicar ordenamiento al listado
+  const resenasOrdenadas = React.useMemo(() => {
+    const copia = [...resenas].sort((a, b) => {
+      if (orden === 'recientes') {
+        return new Date(b.fecha).getTime() - new Date(a.fecha).getTime();
+      }
+      if (orden === 'antiguas') {
+        return new Date(a.fecha).getTime() - new Date(b.fecha).getTime();
+      }
+      if (orden === 'mayor') {
+        return b.calificacion - a.calificacion;
+      }
+      if (orden === 'menor') {
+        return a.calificacion - b.calificacion;
+      }
+      return 0;
+    });
+    return copia;
+  }, [resenas, orden]);
+
+  const totalPaginas = Math.ceil(resenasOrdenadas.length / RES_POR_PAGINA);
+  const resenasPagina = resenasOrdenadas.slice(
+    (pagina - 1) * RES_POR_PAGINA,
+    pagina * RES_POR_PAGINA
+  );
 
   const manejarEnvioExitoso = () => {
     setModalAbierta(false);
-    // Actualizar automáticamente el listado, promedio y cantidad después de publicación aprobada
+    setPagina(1);
     if (cargarRef.current) {
       cargarRef.current();
     }
+  };
+
+  const inicialNombre = (nombre: string) => {
+    return nombre.trim().charAt(0).toUpperCase();
   };
 
   return (
@@ -140,9 +176,42 @@ export default function Reviews() {
           )}
         </div>
 
-        {/* Botón para dejar reseña */}
-        {!errorCarga && (
-          <div className="flex justify-center lg:justify-end mb-8 lg:mb-12">
+        {/* Selector de ordenamiento y botón dejar reseña */}
+        {!errorCarga && estadisticas.total > 0 && (
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-8 lg:mb-12">
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-inkLight">Ordenar por:</span>
+              <select
+                value={orden}
+                onChange={(e) => {
+                  setOrden(e.target.value as Orden);
+                  setPagina(1);
+                }}
+                className="block w-auto px-3 py-2 text-sm border-2 border-beige rounded-sm bg-white focus:outline-none focus:border-bordo transition-colors"
+              >
+                {ORDENES.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex justify-center lg:justify-end">
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => setModalAbierta(true)}
+                className="flex items-center gap-2"
+              >
+                <StarIcon className="w-4 h-4 fill-[#FFF8EF]" />
+                Dejá tu reseña
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {!errorCarga && estadisticas.total === 0 && (
+          <div className="flex justify-center mb-8 lg:mb-12">
             <Button
               variant="secondary"
               size="md"
@@ -163,7 +232,7 @@ export default function Reviews() {
               <p className="text-sm text-inkLight">Cargando reseñas...</p>
             </div>
           </div>
-        ) : errorCarga || resenas.length === 0 ? (
+        ) : errorCarga || resenasOrdenadas.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="w-16 h-16 rounded-full bg-beige flex items-center justify-center mx-auto mb-4">
               <StarIcon className="w-8 h-8 text-[#ECE2D7]" />
@@ -172,8 +241,19 @@ export default function Reviews() {
               Todavía no hay reseñas
             </h3>
             <p className="text-sm text-inkLight max-w-xs">
-              Sé la primera en compartir tu experiencia en Rose Studio Agenda.
+              Sé la primera en compartir tu experiencia en Rosé Studio.
             </p>
+            {!errorCarga && (
+              <Button
+                variant="secondary"
+                size="md"
+                className="mt-6 flex items-center gap-2"
+                onClick={() => setModalAbierta(true)}
+              >
+                <StarIcon className="w-4 h-4 fill-[#FFF8EF]" />
+                Dejá tu reseña
+              </Button>
+            )}
           </div>
         ) : (
           <>
@@ -184,15 +264,20 @@ export default function Reviews() {
                   className="card group p-6 flex flex-col hover:border-bordo/50"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h3 className="font-serif text-lg font-bold text-bordo leading-tight">
-                        {resena.nombre}
-                      </h3>
-                      <div className="mt-1 flex items-center gap-1">
-                        <DisplayStarRating
-                          valor={resena.calificacion}
-                          size="sm"
-                        />
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-bordo flex items-center justify-center text-crema text-xs font-bold">
+                        {inicialNombre(resena.nombre)}
+                      </div>
+                      <div>
+                        <h3 className="font-serif text-lg font-bold text-bordo leading-tight">
+                          {resena.nombre}
+                        </h3>
+                        <div className="mt-1 flex items-center gap-1">
+                          <DisplayStarRating
+                            valor={resena.calificacion}
+                            size="sm"
+                          />
+                        </div>
                       </div>
                     </div>
                     <span className="text-xs text-inkLight">

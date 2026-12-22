@@ -6,13 +6,13 @@ export default function Sobre() {
           <div className="relative rounded-xl overflow-hidden border border-beige shadow-sm">
             <img
               src={`${import.meta.env.BASE_URL}assets/trabajadora.png`}
-              alt="Mica - fundadora de Rose Studio Agenda"
+              alt="Mica - fundadora de Rosé Studio"
               className="w-full h-auto object-cover aspect-[4/5] lg:aspect-none"
             />
           </div>
           <div className="space-y-6">
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-bordo">
-              ¿Quién está detrás de <span className="text-oliva">Rose Studio?</span>
+              ¿Quién está detrás de <span className="text-oliva">Rosé Studio?</span>
             </h2>
             <p className="text-lg text-inkLight leading-relaxed">
               Soy Mica, técnica en el área de salud, lashista, lamimaker y
