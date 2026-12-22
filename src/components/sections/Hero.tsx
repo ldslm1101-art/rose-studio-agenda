@@ -3,7 +3,7 @@ export default function Hero() {
     <section className="relative bg-crema pt-10 pb-[clamp(0.75rem,1.5vw,1rem)] lg:pt-12 lg:pb-[clamp(1rem,2vw,1.25rem)] overflow-hidden">
       <div className="container mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
-          <div className="space-y-5 lg:space-y-7">
+          <div className="space-y-6 lg:space-y-9">
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-[0.15em] uppercase bg-beige/50 text-bordo">
               Rosé Studio · Estética profesional
             </span>
@@ -17,14 +17,6 @@ export default function Hero() {
               Cejas, pestañas y tratamientos faciales en un espacio diseñado
               para que te sientas tú.
             </p>
-            <a
-              href="https://www.yaturno.com/c/rose-studio"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary btn-lg"
-            >
-              Reservá tu turno
-            </a>
           </div>
           <div className="relative">
             <div className="absolute inset-0 bg-beige/40 rounded-2xl blur-[80px]" />
