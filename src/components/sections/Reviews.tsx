@@ -110,17 +110,22 @@ export default function Reviews() {
     return nombre.trim().charAt(0).toUpperCase();
   };
 
+  // Promedio con coma como separador decimal y un decimal
+  const promedioFormateado = estadisticas.promedio
+    .toFixed(1)
+    .replace('.', ',');
+
   return (
     <section id="resenas" className="bg-crema pt-[clamp(0.75rem,1.5vw,1rem)] lg:pt-[clamp(1rem,2vw,1.25rem)] pb-[clamp(2.5rem,5vw,4rem)]">
       <div className="container mx-auto px-4">
         {/* Encabezado con estadísticas */}
-        <div className="mb-10 lg:mb-14 text-center">
+        <div className="mb-8 lg:mb-12 text-center">
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-bordo mb-4">
             Experiencias de <span className="text-oliva">nuestras clientas</span>
           </h2>
 
           {errorCarga ? (
-            <div className="flex flex-col items-center justify-center gap-4 py-10">
+            <div className="flex flex-col items-center justify-center gap-4 py-8">
               <div className="w-16 h-16 rounded-full bg-beige flex items-center justify-center mx-auto">
                 <StarIcon className="w-8 h-8 text-[#ECE2D7]" />
               </div>
@@ -137,35 +142,42 @@ export default function Reviews() {
                     size="lg"
                     className="mb-1"
                   />
-                  <span className="text-2xl font-serif font-bold text-ink">
-                    {estadisticas.promedio.toFixed(1)}
+                  <span className="text-3xl font-serif font-bold text-ink">
+                    {promedioFormateado}
                   </span>
                 </div>
                 <div className="text-left">
                   <p className="text-sm font-semibold text-ink">
                     {estadisticas.total} reseña{estadisticas.total !== 1 ? 's' : ''}
                   </p>
-                  <div className="flex gap-1 mt-2">
+                  {/* Distribución de calificaciones en filas verticales */}
+                  <div className="mt-4 lg:mt-6 w-full max-w-xs">
                     {[5, 4, 3, 2, 1].map((estrella) => {
                       const cantidad = estadisticas.distribucion[estrella] || 0;
                       const porcentaje =
                         estadisticas.total > 0 ? (cantidad / estadisticas.total) * 100 : 0;
                       return (
-                        <div key={estrella} className="w-full">
-                          <div className="flex items-center gap-2 mb-0.5">
-                            <span className="w-4 text-[10px] text-inkLight">
-                              {estrella}
-                            </span>
-                            <div className="flex-1 h-1 bg-beige rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-[#F5C518]"
-                                style={{ width: `${porcentaje}%` }}
-                              />
-                            </div>
-                            <span className="w-4 text-[10px] text-inkLight text-right">
-                              {cantidad}
-                            </span>
+                        <div
+                          key={estrella}
+                          className="flex items-center gap-3 h-7"
+                        >
+                          <span className="w-5 text-sm font-semibold text-ink">
+                            {estrella}
+                          </span>
+                          <span className="w-3 h-3 text-[#F5C518] shrink-0">
+                            <StarIcon className="w-3 h-3 fill-[#F5C518]" />
+                          </span>
+                          <div
+                            className="flex-1 h-1.5 bg-beige rounded-full overflow-hidden shrink-0"
+                          >
+                            <div
+                              className="h-full bg-[#F5C518]"
+                              style={{ width: `${porcentaje}%` }}
+                            />
                           </div>
+                          <span className="w-5 text-sm font-semibold text-ink text-right">
+                            {cantidad}
+                          </span>
                         </div>
                       );
                     })}
@@ -176,9 +188,24 @@ export default function Reviews() {
           )}
         </div>
 
-        {/* Selector de ordenamiento y botón dejar reseña */}
+        {/* Botón dejar reseña (único, sin duplicación) */}
+        {!errorCarga && (
+          <div className="flex justify-center mb-8 lg:mb-12">
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => setModalAbierta(true)}
+              className="flex items-center gap-2"
+            >
+              <StarIcon className="w-4 h-4 fill-[#FFF8EF]" />
+              Dejá tu reseña
+            </Button>
+          </div>
+        )}
+
+        {/* Selector de ordenamiento (solo cuando hay reseñas) */}
         {!errorCarga && estadisticas.total > 0 && (
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-8 lg:mb-12">
+          <div className="flex justify-center mb-10 lg:mb-14">
             <div className="flex items-center gap-3">
               <span className="text-sm text-inkLight">Ordenar por:</span>
               <select
@@ -196,44 +223,19 @@ export default function Reviews() {
                 ))}
               </select>
             </div>
-            <div className="flex justify-center lg:justify-end">
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => setModalAbierta(true)}
-                className="flex items-center gap-2"
-              >
-                <StarIcon className="w-4 h-4 fill-[#FFF8EF]" />
-                Dejá tu reseña
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {!errorCarga && estadisticas.total === 0 && (
-          <div className="flex justify-center mb-8 lg:mb-12">
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => setModalAbierta(true)}
-              className="flex items-center gap-2"
-            >
-              <StarIcon className="w-4 h-4 fill-[#FFF8EF]" />
-              Dejá tu reseña
-            </Button>
           </div>
         )}
 
         {/* Tarjetas de reseñas */}
         {cargando && !errorCarga ? (
-          <div className="flex justify-center py-20">
+          <div className="flex justify-center py-12">
             <div className="flex flex-col items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-beige animate-pulse" />
               <p className="text-sm text-inkLight">Cargando reseñas...</p>
             </div>
           </div>
         ) : errorCarga || resenasOrdenadas.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="w-16 h-16 rounded-full bg-beige flex items-center justify-center mx-auto mb-4">
               <StarIcon className="w-8 h-8 text-[#ECE2D7]" />
             </div>
