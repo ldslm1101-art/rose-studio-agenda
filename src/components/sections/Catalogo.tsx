@@ -27,11 +27,11 @@ export default function Catalogo() {
     setServicioSeleccionado(null);
   };
 
-  // Imagen representativa por categoría (primera imagen de cada una)
+  // Imagen representativa por categoría (nuevas imágenes de LOGOS)
   const imagenPorCategoria: Record<string, string> = {
-    cejas: SERVICIOS.find((s) => s.categoria === 'cejas')?.imagen || '',
-    pestanas: SERVICIOS.find((s) => s.categoria === 'pestanas')?.imagen || '',
-    extensiones: SERVICIOS.find((s) => s.categoria === 'extensiones')?.imagen || '',
+    cejas: '/assets/categorias/cejas-cover.jfif',
+    pestanas: '/assets/categorias/pestanas-cover.jfif',
+    extensiones: '/assets/categorias/extensiones-cover.jfif',
     faciales: SERVICIOS.find((s) => s.categoria === 'faciales')?.imagen || '',
   };
 

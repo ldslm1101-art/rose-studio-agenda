@@ -7,7 +7,7 @@ export default function Contacto() {
             Contacto &amp; <span className="text-oliva">Ubicación</span>
           </h2>
           <p className="text-lg text-inkLight max-w-[60ch] text-left">
-            Estamos en Chile 4868, Villa Nueva, Guaymallén, Mendoza. Atendemos solo con turno
+            Estamos en Calle Chile, Villanueva Guaymallén, Mendoza. Atendemos solo con turno
             previo. Para reservar, hacé clic abajo.
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function Contacto() {
                   </span>
                   <div>
                     <p className="text-xs text-inkLight uppercase tracking-wider">Dirección</p>
-                    <p className="text-sm text-ink">Chile 4868, Villa Nueva, Guaymallén, Mendoza</p>
+                    <p className="text-sm text-ink">Calle Chile, Villanueva Guaymallén, Mendoza</p>
                   </div>
                 </li>
                 <li className="flex gap-3">
