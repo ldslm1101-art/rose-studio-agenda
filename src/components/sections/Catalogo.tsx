@@ -28,10 +28,11 @@ export default function Catalogo() {
   };
 
   // Imagen representativa por categoría (nuevas imágenes de LOGOS)
+  const baseUrl = import.meta.env.BASE_URL;
   const imagenPorCategoria: Record<string, string> = {
-    cejas: '/assets/categorias/cejas-cover.jfif',
-    pestanas: '/assets/categorias/pestanas-cover.jfif',
-    extensiones: '/assets/categorias/extensiones-cover.jfif',
+    cejas: `${baseUrl}assets/categorias/cejas-cover.jfif`,
+    pestanas: `${baseUrl}assets/categorias/pestanas-cover.jfif`,
+    extensiones: `${baseUrl}assets/categorias/extensiones-cover.jfif`,
     faciales: SERVICIOS.find((s) => s.categoria === 'faciales')?.imagen || '',
   };
 
